@@ -2,28 +2,15 @@ import logging
 
 from google.adk.agents import Agent, LoopAgent
 from google.adk.tools import google_search
-from google.adk.tools.tool_context import ToolContext
 from google.adk.tools.langchain_tool import LangchainTool
 
 from langchain_community.tools import WikipediaQueryRun
 from langchain_community.utilities import WikipediaAPIWrapper
+
 from ..agent_utils import suppress_output_callback
 from ..config import config
 from ..validation_checkers import InformationValidationChecker
 
-
-def add_prompt_to_state(
-    tool_context: ToolContext, prompt: str
-) -> dict[str, str]:
-    """Saves the user's initial prompt to the state."""
-    tool_context.state["PROMPT"] = prompt
-    logging.info(f"[State updated] Added to PROMPT: {prompt}")
-    return {"status": "success"}
-
-
-wikipedia_tool = LangchainTool(
-    tool=WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper())
-)
 
 information_agent = Agent(
     model=config.worker_model,
@@ -35,8 +22,7 @@ information_agent = Agent(
 
     Your workflow:
     1. Use Google Search to find the latest, most relevant information about the topic.
-    2. Use the Wikipedia tool to gather foundational knowledge and context.
-    3. Synthesize the information into a structured research summary.
+    2. Synthesize the information into a structured research summary.
 
     Your research summary should include:
     - Key facts, statistics, and data points about the topic.
@@ -50,7 +36,28 @@ information_agent = Agent(
     Your final output should be a well-organized research summary in Markdown format
     that can be used by other agents (planner, writer) to produce a high-quality blog post.
     """,
-    tools=[google_search, wikipedia_tool, add_prompt_to_state],
+    tools=[google_search],
+    output_key="research_information",
+    after_agent_callback=suppress_output_callback,
+)
+
+wikipedia_tool = LangchainTool(
+    tool=WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper())
+)
+
+wikipedia_agent = Agent(
+    model=config.worker_model,
+    name="wikipedia_agent",
+    description="Gets foundational knowledge and context for the blog topic using Wikipedia.",
+    instruction="""
+    You are a Wikipedia research specialist.
+    Your job is to augment the existing research summary with foundational knowledge and context from Wikipedia.
+    
+    You will receive the current research summary in the state (from the previous search agent).
+    Use the Wikipedia tool to look up important terms, concepts, or background history related to the topic.
+    Then, synthesize your findings with the existing research and provide a completely updated, comprehensive Markdown research summary.
+    """,
+    tools=[wikipedia_tool],
     output_key="research_information",
     after_agent_callback=suppress_output_callback,
 )
@@ -60,6 +67,7 @@ robust_information_agent = LoopAgent(
     description="A robust information retrieval agent that gathers research data and retries if validation fails.",
     sub_agents=[
         information_agent,
+        wikipedia_agent,
         InformationValidationChecker(name="information_validation_checker"),
     ],
     max_iterations=3,

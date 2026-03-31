@@ -68,13 +68,12 @@ do
 done
 
 echo "✅ Service account ready"
-
 # ==============================
 # STEP 4 — DEPLOY
 # ==============================
 echo "Deploying to Cloud Run..."
 
-# Priority: uvx → venv → global adk
+AGENT_DIR="blogger_agent"
 
 if command -v uvx &> /dev/null; then
     echo "Using uvx..."
@@ -84,9 +83,10 @@ if command -v uvx &> /dev/null; then
         --region="$REGION" \
         --service_name="$SERVICE_NAME" \
         --with_ui \
-        . \
+        "$AGENT_DIR" \
         -- \
-        --service-account="$SERVICE_ACCOUNT"
+        --service-account="$SERVICE_ACCOUNT" \
+        --set-env-vars="GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=global,GOOGLE_GENAI_USE_VERTEXAI=True"
 
 elif [ -f ".venv/bin/adk" ]; then
     echo "Using .venv adk..."
@@ -96,9 +96,10 @@ elif [ -f ".venv/bin/adk" ]; then
         --region="$REGION" \
         --service_name="$SERVICE_NAME" \
         --with_ui \
-        . \
+        "$AGENT_DIR" \
         -- \
-        --service-account="$SERVICE_ACCOUNT"
+        --service-account="$SERVICE_ACCOUNT" \
+        --set-env-vars="GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=global,GOOGLE_GENAI_USE_VERTEXAI=True"
 
 elif command -v adk &> /dev/null; then
     echo "Using global adk..."
@@ -107,21 +108,15 @@ elif command -v adk &> /dev/null; then
         --region="$REGION" \
         --service_name="$SERVICE_NAME" \
         --with_ui \
-        . \
+        "$AGENT_DIR" \
         -- \
-        --service-account="$SERVICE_ACCOUNT"
-
-else
-    echo "❌ No deployment method found."
-    echo "Install one of:"
-    echo "pip install google-adk"
-    echo "pip install uv"
-    exit 1
-fi
-
+        --service-account="$SERVICE_ACCOUNT" \
+        --set-env-vars="GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=global,GOOGLE_GENAI_USE_VERTEXAI=True"
+        
 # ==============================
 # STEP 5 — VERIFY
 # ==============================
+echo ""
 echo "Fetching service URL..."
 
 SERVICE_URL=$(gcloud run services describe "$SERVICE_NAME" \
@@ -129,7 +124,9 @@ SERVICE_URL=$(gcloud run services describe "$SERVICE_NAME" \
     --format="value(status.url)" 2>/dev/null)
 
 if [ -z "$SERVICE_URL" ]; then
-    echo "❌ Deployment failed or service not found"
+    echo ""
+    echo "❌ Could not fetch service URL. Check logs:"
+    echo "   gcloud run services logs read $SERVICE_NAME --region=$REGION --limit=50"
     exit 1
 fi
 
@@ -137,3 +134,13 @@ echo ""
 echo "✅ DEPLOYMENT SUCCESSFUL"
 echo "🌐 URL: $SERVICE_URL"
 echo ""
+echo "Useful commands:"
+echo "  # View logs"
+echo "  gcloud run services logs read $SERVICE_NAME --region=$REGION --limit=50"
+echo ""
+echo "  # Re-deploy after code changes"
+echo "  ./web_deploy_ui.sh"
+echo ""
+echo "  # Delete deployment"
+echo "  gcloud run services delete $SERVICE_NAME --region=$REGION"fi
+fi

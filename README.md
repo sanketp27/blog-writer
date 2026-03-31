@@ -1,182 +1,415 @@
-# Blogger Agent
+# 📝 Blogger Agent
 
-This project contains the core logic for the Blogger Agent, a multi-agent system designed to assist users in creating technical blog posts. The agent is built using the Google Agent Development Kit (ADK) and follows a modular architecture.
+An AI-powered, multi-agent system that helps you create high-quality technical blog posts — from research to final draft. Built with the [Google Agent Development Kit (ADK)](https://google.github.io/adk-docs/).
 
-## Getting Started with uv
-
-This project uses [uv](https://github.com/astral-sh/uv) for dependency management.
-
-### Installation
-
-First, you need to install uv. You can do this using `pip`:
-
-```bash
-pip install uv
-```
-
-### Project Setup
-
-Once uv is installed, you can install the project's dependencies:
-
-```bash
-uv pip install -r requirements.txt
-```
-
-This will create a virtual environment for the project and install all the required libraries.
-
-### Running the Agent and Tests
-
-To run any scripts or tests within the project's virtual environment, use `uv run`:
-
-**Run the main agent (interactive playground):**
-
-```bash
-uv run adk web
-```
-
-**Run the main agent (command-line interface):**
-
-```bash
-uv run adk run blogger_agent
-```
-
-**Run the integration test:**
-
-```bash
-uv run python -m tests.test_agent
-```
-
-**Run the evaluation (smoke test):**
-
-```bash
-uv run pytest eval/test_eval.py
-```
-
-## Alternative: Using Agent Starter Pack
-
-You can also use the [Agent Starter Pack](https://goo.gle/agent-starter-pack) to create a production-ready version of this agent with additional deployment options:
-
-```bash
-# Create and activate a virtual environment
-python -m venv .venv && source .venv/bin/activate
-# On Windows: .venv\\Scripts\\activate
-
-# Install the starter pack and create your project
-pip install --upgrade agent-starter-pack
-agent-starter-pack create my-blogger-agent -a adk@blogger-agent
-```
-
-<details>
-<summary>⚡️ Alternative: Using uv</summary>
-
-If you have [`uv`](https://github.com/astral-sh/uv) installed, you can create and set up your project with a single command:
-
-```bash
-uvx agent-starter-pack create my-blogger-agent -a adk@blogger-agent
-```
-
-This command handles creating the project without needing to pre-install the package into a virtual environment.
-</details>
-
-The starter pack will prompt you to select deployment options and provides additional production-ready features including automated CI/CD deployment scripts.
-
-## Project Structure
-
-The project is organized as follows:
-
-*   `blogger_agent/`: The main Python package for the agent.
-    *   `agent.py`: Defines the main `interactive_blogger_agent` and orchestrates the sub-agents.
-    *   `sub_agents/`: Contains the individual sub-agents, each responsible for a specific task.
-        *   `blog_planner.py`: Generates the blog post outline.
-        *   `blog_writer.py`: Writes the blog post.
-        *   `blog_editor.py`: Edits the blog post based on user feedback.
-        *   `social_media_writer.py`: Generates social media posts.
-    *   `tools.py`: Defines the custom tools used by the agents.
-    *   `config.py`: Contains the configuration for the agents, such as the models to use.
-*   `eval/`: Contains the evaluation framework for the agent.
-*   `tests/`: Contains integration tests for the agent.
-
-## Agent Architecture
-
-The Blogger Agent is a multi-agent system composed of a main orchestrator agent and several specialized sub-agents.
-
-![adk_web.png](adk_web.png)
-
-### Main Agent
-
-*   **`interactive_blogger_agent`**: This is the main agent that interacts with the user. It manages the workflow of creating a blog post and delegates tasks to the appropriate sub-agents.
-
-### Sub-Agents
-
-The sub-agents are defined in the `blogger_agent/sub_agents/` directory. Each sub-agent is responsible for a specific task in the blog post creation process:
-
-*   **`robust_blog_planner`**: Generates a blog post outline. It uses a loop to ensure a valid outline is created and can use Google Search to gather information.
-*   **`robust_blog_writer`**: Writes the blog post based on the approved outline. It can also use Google Search to find relevant information and examples.
-*   **`blog_editor`**: Edits the blog post based on user feedback.
-*   **`social_media_writer`**: Generates social media posts to promote the blog post.
-
-## Tools
-
-The agents use the following custom tools, defined in `blogger_agent/tools.py`:
-
-*   **`save_blog_post_to_file`**: Saves the blog post to a file.
-*   **`analyze_codebase`**: Analyzes the codebase in a given directory to provide context for the blog post.
-
-The agents also use the built-in `google_search` tool.
-
-## Workflow
-
-The `interactive_blogger_agent` follows this workflow:
-
-1.  **Analyze Codebase (Optional):** If the user provides a directory, the agent analyzes the codebase to understand its structure and content.
-2.  **Plan:** The agent delegates the task of generating a blog post outline to the `robust_blog_planner`.
-3.  **Refine:** The user can provide feedback to refine the outline. The agent continues to refine the outline until it is approved by the user.
-4.  **Visuals:** The agent asks the user to choose their preferred method for including visual content.
-5.  **Write:** Once the user approves the outline, the agent delegates the task of writing the blog post to the `robust_blog_writer`.
-6.  **Edit:** After the first draft is written, the agent presents it to the user and asks for feedback. The `blog_editor` revises the blog post based on the feedback. This process is repeated until the user is satisfied with the result.
-7.  **Social Media:** After the user approves the blog post, the agent asks if they want to generate social media posts. If the user agrees, the `social_media_writer` is used.
-8.  **Export:** When the user approves the final version, the agent asks for a filename and saves the blog post as a markdown file using the `save_blog_post_to_file` tool.
-
-## Example Conversation
-
-**User:** I want to write a blog post about the new Google Gemini 2.5 Flash Preview model, also known as Nanobanana.
-
-**Agent:** I can do that. Here is a blog post outline for an article about the Google Gemini 2.5 Flash Preview model.
+> **Powered by** Google Gemini models on Vertex AI
 
 ---
 
-## Blog Post Outline: Introducing Gemini 2.5 Flash: Google's Newest, Fastest AI Model
+## ✨ Features
 
-### I. Title
-Gemini 2.5 Flash: The Speed and Efficiency of Nanobanana
-
-### II. Introduction
-*   **Hook:** Announcing Google's latest AI model, Gemini 2.5 Flash, nicknamed Nanobanana.
-*   **Context:** Explain that this new model is designed for speed and efficiency, making it ideal for on-device applications.
-*   **Thesis Statement:** This post will explore the key features of Gemini 2.5 Flash, its capabilities, and how it compares to other models in the Gemini family.
-
-### III. Main Body
-
-#### A. What is Gemini 2.5 Flash?
-*   **Lightweight and Cost-Effective:** Describe how Gemini 2.5 Flash is a smaller, more efficient model compared to its predecessors.
-*   **Multimodal Capabilities:** Explain that it can process text, audio, images, and video.
-*   **1-Million Token Context Window:** Discuss the large context window and its implications for processing large amounts of information.
-*   **'Thinking' Capability:** Detail the new feature that provides transparency into the model's reasoning process.
-
-#### B. Key Features and Enhancements
-*   **Speed and Efficiency:** Emphasize the model's performance on low-power devices.
-*   **Controlled Generation, Function Calling, and Search:** Discuss the model's advanced functionalities.
-*   **Specialized Versions:** Mention the specialized versions for live API, image generation, and text-to-speech.
-
-#### C. How to Get Access
-*   **Availability:** Explain that the model is available through the Gemini API, Google AI Studio, and Vertex AI.
-
-### IV. Conclusion
-*   **Summary:** Recap the key features and benefits of Gemini 2.5 Flash.
-*   **Call to Action:** Encourage readers to explore the new model and its capabilities.
+- 🔍 **Automated Research** — Gathers real-world information using Google Search & Wikipedia
+- 📋 **Structured Planning** — Generates well-organized blog post outlines
+- ✍️ **Technical Writing** — Produces in-depth, publication-ready articles
+- 🔄 **Iterative Editing** — Refines drafts based on your feedback
+- 📣 **Social Media Posts** — Generates Twitter & LinkedIn promotional content
+- 💾 **Export** — Saves the final blog post as a Markdown file
+- 🔬 **Codebase Analysis** — Optionally analyzes a codebase to write code-focused articles
 
 ---
 
-**User:** looks good, write it
+## 📁 Project Structure
 
-**Agent:** You have two options for including visual content in your blog post...
+```
+blog-writer/
+├── .env                               # Environment variables (generated by setup/deploy)
+├── setup.sh                           # Local development setup script
+├── deploy.sh                          # Cloud Run deployment script (interactive)
+├── requirements.txt                   # Python dependencies
+├── pyproject.toml                     # Project metadata
+├── README.md                          # This file
+│
+├── blogger_agent/                     # Main agent package
+│   ├── __init__.py                    # Exports root_agent
+│   ├── agent.py                       # Main orchestrator agent
+│   ├── agent_utils.py                 # Shared utilities
+│   ├── config.py                      # Model & parameter configuration
+│   ├── tools.py                       # Custom tools (save file, analyze codebase)
+│   ├── validation_checkers.py         # Validation logic for agent loops
+│   └── sub_agents/                    # Specialized sub-agents
+│       ├── __init__.py
+│       ├── information_agent.py       # Research (Google Search + Wikipedia)
+│       ├── blog_planner.py            # Blog outline generation
+│       ├── blog_writer.py             # Full blog post writing
+│       ├── blog_editor.py             # Feedback-based editing
+│       └── social_media_writer.py     # Social media content
+│
+├── eval/                              # Evaluation framework
+└── tests/                             # Integration tests
+```
+
+---
+
+## 🏗️ Agent Architecture
+
+The system uses a **multi-agent orchestration** pattern. The main agent delegates tasks to specialized sub-agents:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                   interactive_blogger_agent                   │
+│                    (Main Orchestrator)                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│   ┌──────────────────────┐    ┌──────────────────────────┐  │
+│   │ 🔍 robust_information │    │ 📋 robust_blog_planner   │  │
+│   │     _agent (Loop)     │    │        (Loop)            │  │
+│   │ ┌──────────────────┐ │    │ ┌──────────────────────┐ │  │
+│   │ │ information_agent│ │    │ │   blog_planner       │ │  │
+│   │ │ + Google Search  │ │    │ │   + Google Search    │ │  │
+│   │ │ + Wikipedia      │ │    │ └──────────────────────┘ │  │
+│   │ └──────────────────┘ │    │ ┌──────────────────────┐ │  │
+│   │ ┌──────────────────┐ │    │ │OutlineValidation     │ │  │
+│   │ │InformationValid. │ │    │ │    Checker           │ │  │
+│   │ └──────────────────┘ │    │ └──────────────────────┘ │  │
+│   └──────────────────────┘    └──────────────────────────┘  │
+│                                                              │
+│   ┌──────────────────────┐    ┌──────────────────────────┐  │
+│   │ ✍️ robust_blog_writer │    │ ✏️  blog_editor          │  │
+│   │        (Loop)         │    │                          │  │
+│   │ ┌──────────────────┐ │    └──────────────────────────┘  │
+│   │ │   blog_writer    │ │                                   │
+│   │ │   + Google Search│ │    ┌──────────────────────────┐  │
+│   │ └──────────────────┘ │    │ 📣 social_media_writer   │  │
+│   │ ┌──────────────────┐ │    │                          │  │
+│   │ │BlogPostValidation│ │    └──────────────────────────┘  │
+│   │ └──────────────────┘ │                                   │
+│   └──────────────────────┘                                   │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### Workflow
+
+| Step | Agent / Tool | What Happens |
+|------|-------------|-------------|
+| 1 | `analyze_codebase` (tool) | *(Optional)* Analyzes a local codebase for context |
+| 2 | `robust_information_agent` | Researches the topic via Google Search & Wikipedia |
+| 3 | `robust_blog_planner` | Generates a structured outline from research data |
+| 4 | User ↔ Agent | Reviews and refines the outline |
+| 5 | User | Chooses visual content method |
+| 6 | `robust_blog_writer` | Writes the full blog post |
+| 7 | `blog_editor` | Revises based on user feedback (iterative) |
+| 8 | `social_media_writer` | Generates Twitter & LinkedIn posts |
+| 9 | `save_blog_post_to_file` (tool) | Exports final post as Markdown |
+
+---
+
+## 🚀 Getting Started — Local Development
+
+### Prerequisites
+
+| Requirement | Details |
+|---|---|
+| **Python** | 3.10 – 3.12 |
+| **Google Cloud SDK** | [Install Guide](https://cloud.google.com/sdk/docs/install) |
+| **GCP Project** | With billing enabled |
+| **Authentication** | `gcloud auth login` + `gcloud auth application-default login` |
+
+### Option A: Automated Setup (Recommended)
+
+```bash
+git clone <repository-url>
+cd blog-writer
+
+chmod +x setup.sh
+./setup.sh
+```
+
+The setup script will:
+1. ✅ Verify & configure your Google Cloud project
+2. 🔌 Enable required APIs (Vertex AI, Generative AI, Custom Search)
+3. 🐍 Create a Python virtual environment (`.venv`)
+4. 📦 Install all dependencies
+5. 📝 Generate a `.env` configuration file
+
+### Option B: Manual Setup
+
+```bash
+# 1. Authenticate with Google Cloud
+gcloud auth login
+gcloud auth application-default login
+gcloud config set project <YOUR_PROJECT_ID>
+
+# 2. Enable APIs
+gcloud services enable aiplatform.googleapis.com
+gcloud services enable generativelanguage.googleapis.com
+gcloud services enable customsearch.googleapis.com
+
+# 3. Create virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 4. Install dependencies
+pip install -r requirements.txt
+pip install langchain-community wikipedia
+
+# 5. Set up environment variables
+PROJECT_ID=$(gcloud config get-value project)
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
+SA_NAME=blogger-agent-sa
+
+cat <<EOF > .env
+PROJECT_ID=$PROJECT_ID
+PROJECT_NUMBER=$PROJECT_NUMBER
+SA_NAME=$SA_NAME
+SERVICE_ACCOUNT=${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com
+MODEL=gemini-2.5-flash
+GOOGLE_CLOUD_PROJECT=$PROJECT_ID
+GOOGLE_CLOUD_LOCATION=global
+GOOGLE_GENAI_USE_VERTEXAI=True
+EOF
+```
+
+### Run the Agent Locally
+
+```bash
+# Activate the virtual environment
+source .venv/bin/activate
+
+# Load environment variables
+source .env
+
+# Interactive Web UI (recommended)
+adk web blogger_agent
+
+# Command-line interface
+adk run blogger_agent
+```
+
+---
+
+## ☁️ Deployment to Cloud Run
+
+### Interactive Deployment (Recommended)
+
+The deployment script walks you through **7 steps**, showing what will happen at each stage and asking for confirmation before proceeding.
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+#### What the script does:
+
+| Step | Description | What It Shows You |
+|------|------------|-------------------|
+| **1** | Verify Prerequisites | Checks gcloud, auth, project |
+| **2** | Configure Settings | Shows all deployment variables for review |
+| **3** | Create `.env` File | Shows exact file contents before writing |
+| **4** | Enable GCP APIs | Lists all 6 APIs being enabled |
+| **5** | Set Up IAM | Shows service account and IAM roles |
+| **6** | Verify Project Structure | Checks all 14 required files exist |
+| **7** | Deploy to Cloud Run | Shows the exact deploy command, then runs it |
+
+> ⏱️ First deployment takes **3–5 minutes** (builds container image).
+
+### Manual Deployment (Step by Step)
+
+If you prefer full manual control:
+
+#### Step 1: Set Environment Variables
+
+```bash
+PROJECT_ID=$(gcloud config get-value project)
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
+SA_NAME=blogger-agent-sa
+SERVICE_ACCOUNT=${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com
+
+# Create .env file
+cat <<EOF > .env
+PROJECT_ID=$PROJECT_ID
+PROJECT_NUMBER=$PROJECT_NUMBER
+SA_NAME=$SA_NAME
+SERVICE_ACCOUNT=$SERVICE_ACCOUNT
+MODEL=gemini-2.5-flash
+GOOGLE_CLOUD_PROJECT=$PROJECT_ID
+GOOGLE_CLOUD_LOCATION=global
+GOOGLE_GENAI_USE_VERTEXAI=True
+EOF
+
+# Load into shell
+source .env
+```
+
+#### Step 2: Enable APIs
+
+```bash
+gcloud services enable aiplatform.googleapis.com --project=$PROJECT_ID
+gcloud services enable generativelanguage.googleapis.com --project=$PROJECT_ID
+gcloud services enable run.googleapis.com --project=$PROJECT_ID
+gcloud services enable cloudbuild.googleapis.com --project=$PROJECT_ID
+gcloud services enable artifactregistry.googleapis.com --project=$PROJECT_ID
+gcloud services enable customsearch.googleapis.com --project=$PROJECT_ID
+```
+
+#### Step 3: Create Service Account
+
+```bash
+gcloud iam service-accounts create $SA_NAME \
+    --display-name="Blog Writer Agent Service Account" \
+    --project=$PROJECT_ID
+```
+
+#### Step 4: Grant IAM Roles
+
+```bash
+# Vertex AI — call Gemini models
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member="serviceAccount:$SERVICE_ACCOUNT" \
+    --role="roles/aiplatform.user"
+
+# Cloud Logging — write application logs
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member="serviceAccount:$SERVICE_ACCOUNT" \
+    --role="roles/logging.logWriter"
+
+# Cloud Trace — write trace data
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member="serviceAccount:$SERVICE_ACCOUNT" \
+    --role="roles/cloudtrace.agent"
+```
+
+#### Step 5: Verify Structure
+
+Ensure your project has these files:
+```
+blog-writer/
+├── .env
+├── requirements.txt
+└── blogger_agent/
+    ├── __init__.py
+    ├── agent.py
+    ├── config.py
+    ├── tools.py
+    ├── agent_utils.py
+    ├── validation_checkers.py
+    └── sub_agents/
+        ├── __init__.py
+        ├── information_agent.py
+        ├── blog_planner.py
+        ├── blog_writer.py
+        ├── blog_editor.py
+        └── social_media_writer.py
+```
+
+#### Step 6: Deploy
+
+```bash
+uvx --from google-adk==1.28.0 \
+  adk deploy cloud_run \
+    --project=$PROJECT_ID \
+    --region=asia-south1 \
+    --service_name=blog-writer-agent \
+    --with_ui \
+    . \
+    -- \
+    --labels=app=blog-writer-agent \
+    --service-account=$SERVICE_ACCOUNT
+```
+
+> **Note:** If prompted to create an Artifact Registry repo, type **Y**.
+>
+> If prompted to allow unauthenticated invocations, type **y** (for testing only).
+
+#### Step 7: Get Your Service URL
+
+```bash
+gcloud run services describe blog-writer-agent \
+    --region=asia-south1 \
+    --format='value(status.url)'
+```
+
+### Post-Deployment Commands
+
+```bash
+# View logs
+gcloud run services logs read blog-writer-agent --region=asia-south1 --limit=50
+
+# Re-deploy after code changes
+./deploy.sh
+
+# Delete the deployment
+gcloud run services delete blog-writer-agent --region=asia-south1
+
+# Delete the service account
+gcloud iam service-accounts delete $SERVICE_ACCOUNT --project=$PROJECT_ID
+```
+
+---
+
+## ⚙️ Configuration
+
+Models and parameters are configured in [`blogger_agent/config.py`](blogger_agent/config.py):
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `critic_model` | `gemini-2.5-pro` | Used for writing & editing (higher quality) |
+| `worker_model` | `gemini-2.5-flash` | Used for research & planning (faster) |
+| `max_search_iterations` | `5` | Max search retries |
+
+---
+
+## 🧪 Testing
+
+```bash
+source .venv/bin/activate
+
+# Integration tests
+python -m tests.test_agent
+
+# Evaluation suite
+pytest eval/test_eval.py
+```
+
+---
+
+## 📄 Example Conversation
+
+```
+👤 User:  Write a blog post about Google's Agent Development Kit (ADK).
+
+🤖 Agent: Great! Let me research that topic first...
+          [robust_information_agent gathers data from Google Search & Wikipedia]
+
+          Here's a proposed outline:
+          ## Building AI Agents with Google ADK
+          I. Introduction
+          II. What is Google ADK?
+          III. Key Features ...
+
+👤 User:  Looks good, write it.
+
+🤖 Agent: [robust_blog_writer generates the full article]
+          Here's your blog post: ...
+
+👤 User:  Make the introduction more engaging.
+
+🤖 Agent: [blog_editor revises]
+          Updated version: ...
+
+👤 User:  Perfect! Generate social media posts too.
+
+🤖 Agent: [social_media_writer]
+          ### Twitter Post ...
+          ### LinkedIn Post ...
+
+👤 User:  Save it as gemini-adk-blog.md
+
+🤖 Agent: ✅ Saved to gemini-adk-blog.md
+```
+
+---
+
+## 📜 License
+
+Apache-2.0 — see [LICENSE](LICENSE) for details.

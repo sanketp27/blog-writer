@@ -1,1 +1,1 @@
-from blogger_agent.agent import root_agent
+from .agent import root_agent
