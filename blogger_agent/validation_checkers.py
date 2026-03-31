@@ -30,3 +30,16 @@ class BlogPostValidationChecker(BaseAgent):
             yield Event(author=self.name, actions=EventActions(escalate=True))
         else:
             yield Event(author=self.name)
+
+
+class InformationValidationChecker(BaseAgent):
+    """Checks if the research information has been gathered successfully."""
+
+    async def _run_async_impl(
+        self, context: InvocationContext
+    ) -> AsyncGenerator[Event, None]:
+        research_info = context.session.state.get("research_information")
+        if research_info and len(str(research_info).strip()) > 50:
+            yield Event(author=self.name, actions=EventActions(escalate=True))
+        else:
+            yield Event(author=self.name)
